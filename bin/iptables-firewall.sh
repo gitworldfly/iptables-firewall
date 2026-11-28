@@ -26,21 +26,13 @@ $IPTABLES -X
 echo "Deleted all user-defined chains ..."
 $IPTABLES -Z
 echo "Counters cleared ..."
-$IPTABLES -P INPUT DROP
+
 
 echo "Adding localhost ..."
 $IPTABLES -A INPUT -s 127.0.0.1 -j ACCEPT
 
 # Add IPs and hostname IPs to ACCEPT chain
-for IP in $WHITELIST; do
-  echo "Adding $IP ..."
-  $IPTABLES -A INPUT -s $IP -j ACCEPT
-done
 
-for IP in $HOSTLIST_IPS; do
-  echo "Adding $IP ..."
-  $IPTABLES -A INPUT -s $IP -j ACCEPT
-done
 
 # Add ports for TCP and UDP connections
 for TPORT in $TCP_ALLOWED; do
@@ -62,9 +54,20 @@ $IPTABLES -A INPUT -p tcp --syn -j DROP
 echo "INPUT chain default policy set to DROP ...."
 
 if [[ "$ICMP_ALLOWED" -eq 0 ]]; then
-  $IPTABLES -I INPUT -p icmp -j DROP
+  $IPTABLES -A INPUT -p icmp --icmp-type echo-request -j DROP
 fi
+for IP in $WHITELIST; do
+  echo "Adding $IP ..."
+  $IPTABLES -I INPUT -s $IP -j ACCEPT
+done
+
+for IP in $HOSTLIST_IPS; do
+  echo "Adding $IP ..."
+  $IPTABLES -I INPUT -s $IP -j ACCEPT
+done
+
+$IPTABLES -P INPUT DROP
 
 # Save the rules so they are persistent on reboot.
-bash -c "$IPTABLES_SAVE > /etc/iptables/rules.v4 > /dev/null 2>&1"
+bash -c "$IPTABLES_SAVE > /etc/iptables/rules.v4   2>/dev/null "
 popd
