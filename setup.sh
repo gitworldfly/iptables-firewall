@@ -159,14 +159,14 @@ simple_install() {
   read UPORTS
   for PORT in `grep -oE "[0-9]{1,5}" <<< $UPORTS`; do 
     if [[ "$PORT" -gt 0 ]] && [[ "$PORT" -lt 65536 ]]; then
-      echo $PORT >> /etc/iptables-firewall/config/tcp-ports.conf 
+      echo $PORT >> /etc/iptables-firewall/config/udp-ports.conf 
     fi
   done
 
   # 启用 ICMP?
   read -p"允许来自互联网的 ICMP? [y/N]: " ICMP
   if [[ "$ICMP" =~ [yY] ]]; then
-    sed -a 's/allow\_icmp\=0/allow\_icmp\=1/g' /etc/iptables-firewall/config/icmp.conf
+    sed -i 's/allow_icmp\=0/allow_icmp\=1/g' /etc/iptables-firewall/config/icmp.conf
     echo "ICMP 已设置为 ALLOW；ICMP 已启用."
   fi
 
