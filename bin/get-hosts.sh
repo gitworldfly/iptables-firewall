@@ -54,4 +54,4 @@ else
   echo "[WARN] DNS 解析未返回有效 IP，已保留旧的 hostname.ips"
 fi
 
-done
+
