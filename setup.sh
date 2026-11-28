@@ -141,7 +141,7 @@ simple_install() {
   # 域名
   echo "请输入您希望解析和允许的任何主机名，以英文逗号、tab或空格分隔（非 EOL）: "
   read RHOST
-  for HOST in `grep -oP "\w*\.*\w*\.\w*\.*\w*\.*\w*\.*" <<< $RHOST`; do
+  for HOST in $(grep -oE "[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" <<< "$RHOST"); do
     echo $HOST >> /etc/iptables-firewall/config/hostname.list
   done 
 
@@ -187,7 +187,7 @@ simple_install() {
   fi
 
   cp -f ./config/cron-file/iptables_firewall.cron /etc/cron.d/iptables_firewall
-  echo "cron 任务已放置在 /etc/cron.d (iptables_firewall) 中”"
+  echo "cron 任务已放置在 /etc/cron.d (iptables_firewall) 中"
   
   echo "正在解析域名列表 ..."
   /bin/bash /etc/iptables-firewall/bin/get-hosts.sh
