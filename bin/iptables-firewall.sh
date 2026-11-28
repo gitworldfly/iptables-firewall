@@ -1,4 +1,5 @@
 #!/bin/bash
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 # iptables-firewall by Sean Evans
 # https://github.com/sre3219/iptables-firewall
 pushd /etc/iptables-firewall/
