@@ -188,6 +188,9 @@ simple_install() {
 
   cp -f ./config/cron-file/iptables_firewall.cron /etc/cron.d/iptables_firewall
   echo "cron 任务已放置在 /etc/cron.d (iptables_firewall) 中”"
+  
+  echo "正在解析域名列表 ..."
+  /bin/bash /etc/iptables-firewall/bin/get-hosts.sh
 
   echo "正在运行 iptables-firewall.sh ..."
   /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh
