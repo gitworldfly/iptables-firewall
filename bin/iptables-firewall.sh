@@ -12,11 +12,17 @@ else
   IPTABLES_SAVE=$(which iptables-save)
 fi
 
-WHITELIST=$(grep -oE "([0-9]{1,3}\.){3}[0-9]{1,3}" config/whitelist.conf)
-HOSTLIST_IPS=$(grep -oE "([0-9]{1,3}\.){3}[0-9]{1,3}" config/hostname.ips)
-TCP_ALLOWED=$(grep -oE "[0-9]{1,5}" config/tcp-ports.conf)
-UDP_ALLOWED=$(grep -oE "[0-9]{1,5}" config/udp-ports.conf)
-ICMP_ALLOWED=$(grep -oE "allow\_icmp\=[0-1]" config/icmp.conf | grep -oE "[0-1]")
+WHITELIST=$(sed 's/#.*//' config/whitelist.conf 2>/dev/null | grep -oE "([0-9]{1,3}\.){3}[0-9]{1,3}")
+HOSTLIST_IPS=$(sed 's/#.*//' config/hostname.ips 2>/dev/null | grep -oE "([0-9]{1,3}\.){3}[0-9]{1,3}")
+TCP_ALLOWED=$(sed 's/#.*//' config/tcp-ports.conf 2>/dev/null | grep -oE "[0-9]{1,5}")
+UDP_ALLOWED=$(sed 's/#.*//' config/udp-ports.conf 2>/dev/null | grep -oE "[0-9]{1,5}")
+ICMP_ALLOWED=$(sed 's/#.*//' config/icmp.conf 2>/dev/null | grep -oE "allow_icmp=[0-1]" | grep -oE "[0-1]" | tail -n 1)
+
+if [[ -z "$WHITELIST" && -z "$HOSTLIST_IPS" ]]; then
+  echo "[ERROR] 白名单与域名解析结果均为空，中止更新以防锁死 SSH！"
+  popd > /dev/null
+  exit 1
+fi
 
 $IPTABLES -P INPUT ACCEPT
 echo "INPUT chain default policy set to ACCEPT ..."
@@ -29,6 +35,7 @@ echo "Counters cleared ..."
 
 
 echo "Adding localhost ..."
+$IPTABLES -A INPUT -i lo -j ACCEPT
 $IPTABLES -A INPUT -s 127.0.0.1 -j ACCEPT
 
 # Add IPs and hostname IPs to ACCEPT chain
@@ -53,7 +60,7 @@ $IPTABLES -A INPUT -p udp -j DROP
 $IPTABLES -A INPUT -p tcp --syn -j DROP
 echo "INPUT chain default policy set to DROP ...."
 
-if [[ "$ICMP_ALLOWED" -eq 0 ]]; then
+if [[ "${ICMP_ALLOWED:-0}" -eq 0 ]]; then
   $IPTABLES -A INPUT -p icmp --icmp-type echo-request -j DROP
 fi
 for IP in $WHITELIST; do
@@ -69,5 +76,6 @@ done
 $IPTABLES -P INPUT DROP
 
 # Save the rules so they are persistent on reboot.
-bash -c "$IPTABLES_SAVE > /etc/iptables/rules.v4   2>/dev/null "
+mkdir -p /etc/iptables
+$IPTABLES_SAVE > /etc/iptables/rules.v4 2>/dev/null
 popd
