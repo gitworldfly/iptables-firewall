@@ -13,7 +13,7 @@ elif [[ $(whoami) != "root" ]]; then
   exit 1
 fi
 
-DEBIAN_DEPENDS="iptables iptables-persistent host"
+DEBIAN_DEPENDS="iptables iptables-persistent bind9-host"
 RHEL_DEPENDS="iptables bind-utils"
 
 write_msg() {
@@ -50,7 +50,7 @@ install_depends() {
   elif [[ $(which apt > /dev/null 2>&1; echo $?) -eq 0 ]]; then
     echo "检测到基于 Debian 的发行版 使用 apt 更新和安装（这可能需要几分钟）..."
     apt update > /dev/null 2>&1
-    apt install -yq $DEBIAN_DEPENDS
+    DEBIAN_FRONTEND=noninteractive apt install -yq $DEBIAN_DEPENDS
     if [[ "$?" -eq 0 ]]; then
       echo "依赖项安装成功"
     else
