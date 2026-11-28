@@ -6,6 +6,7 @@
 主机名解析功能--自动解析主机名背后的 IP，并将其添加到 IP 白名单中  
 
 安装：
+
 1.运行 git clone https://github.com/gitworldfly/iptables-firewall  
 2.使用 cd iptables-firewall 进入该文件夹  
 3.使用 sudo 运行附带的 setup.sh 脚本：sudo ./setup.sh  
@@ -14,7 +15,7 @@
 4b. 如果决定使用高级模式，则必须自行修改位于 /etc/iptables-firewall/config 中的配置文件。  
 
 
-使用'sudo iptables -nvL'查看配置
+使用 sudo iptables -nvL 查看配置
 
 安装脚本会自动下载并安装任何依赖项。  
 如果您在第 4 步中选择了简单安装模式，那么一切都已设置完毕，可以开始使用了。  
