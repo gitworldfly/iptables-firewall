@@ -1,5 +1,5 @@
-
-# Automatically resolve hostnames every 1 minutes, wait 5 seconds, then refresh iptables rules
-*/1 * * * * root flock -n /tmp/iptables-ddns.lock -c '/bin/bash /etc/iptables-firewall/bin/get-hosts.sh && sleep 5 && /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh'
-
+# Automatically resolve hostnames every 20 seconds and refresh iptables rules immediately
+* * * * * root flock -n /tmp/iptables-ddns.lock -c '/bin/bash /etc/iptables-firewall/bin/get-hosts.sh && /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh'
+* * * * * root sleep 20; flock -n /tmp/iptables-ddns.lock -c '/bin/bash /etc/iptables-firewall/bin/get-hosts.sh && /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh'
+* * * * * root sleep 40; flock -n /tmp/iptables-ddns.lock -c '/bin/bash /etc/iptables-firewall/bin/get-hosts.sh && /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh'
   
