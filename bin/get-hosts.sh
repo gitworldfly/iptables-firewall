@@ -4,6 +4,10 @@ CONFIG_DIR="/etc/iptables-firewall/config"
 HOST_LIST_FILE="${CONFIG_DIR}/hostname.list"
 HOST_IPS_FILE="${CONFIG_DIR}/hostname.ips"
 
+# 填入通过主域名查到的 DNS服务器权威服务器 IP（多个 IP 用空格分隔，主备自动切换）
+# 该组 IP 可同时直接解析此主域名下的二级域名（example.com）和三级域名（ddns.example.com）
+AUTH_DNS="权威IP1 权威IP2"
+
 if [[ ! -e "$HOST_LIST_FILE" ]]; then
   echo "No hostname.list file found under ${CONFIG_DIR}/"
   exit 1
@@ -24,7 +28,18 @@ trap 'rm -f "$TMP_FILE"' EXIT
 
 for HOSTNAME in $HOSTNAME_LIST; do
   echo -ne "Host: $HOSTNAME, "
-  IPS=$(LC_ALL=C host -W 5 -t A "$HOSTNAME" 2>/dev/null | awk '/has address/ {print $4}' | grep -oE '^([0-9]{1,3}\.){3}[0-9]{1,3}$')
+  IPS=""
+
+  # 1. 优先直连 权威 IP 查询（无视公共递归 DNS 缓存）
+  for DNS_SERVER in $AUTH_DNS; do
+    IPS=$(LC_ALL=C host -W 3 -t A "$HOSTNAME" "$DNS_SERVER" 2>/dev/null | awk '/has address/ {print $4}' | grep -oE '^([0-9]{1,3}\.){3}[0-9]{1,3}$')
+    [[ -n "$IPS" ]] && break
+  done
+
+  # 2. 若权威 IP 无返回，回退到系统默认 DNS
+  if [[ -z "$IPS" ]]; then
+    IPS=$(LC_ALL=C host -W 5 -t A "$HOSTNAME" 2>/dev/null | awk '/has address/ {print $4}' | grep -oE '^([0-9]{1,3}\.){3}[0-9]{1,3}$')
+  fi
 
   if [[ -n "$IPS" ]]; then
     echo "Adding:"
@@ -53,6 +68,4 @@ if [[ -s "$TMP_FILE" ]]; then
 else
   echo "[WARN] DNS 解析未返回有效 IP，已保留旧的 hostname.ips"
 fi
-
-
   
