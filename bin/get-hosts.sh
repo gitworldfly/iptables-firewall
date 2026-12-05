@@ -6,7 +6,7 @@ HOST_IPS_FILE="${CONFIG_DIR}/hostname.ips"
 
 # 填入通过主域名查到的 DNS服务器权威服务器 IP（多个 IP 用空格分隔，主备自动切换）
 # 该组 IP 可同时直接解析此主域名下的二级域名（example.com）和三级域名（ddns.example.com）
-AUTH_DNS="权威IP1 权威IP2"
+AUTH_DNS="1.12.0.30 49.7.107.155 1.12.0.29 1.14.119.55"
 
 if [[ ! -e "$HOST_LIST_FILE" ]]; then
   echo "No hostname.list file found under ${CONFIG_DIR}/"
