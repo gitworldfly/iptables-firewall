@@ -1,5 +1,5 @@
-# Automatically resolve hostnames every 20 seconds and refresh iptables rules immediately
-* * * * * root flock -n /tmp/iptables-ddns.lock -c '/bin/bash /etc/iptables-firewall/bin/get-hosts.sh && /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh'
-* * * * * root sleep 20; flock -n /tmp/iptables-ddns.lock -c '/bin/bash /etc/iptables-firewall/bin/get-hosts.sh && /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh'
-* * * * * root sleep 40; flock -n /tmp/iptables-ddns.lock -c '/bin/bash /etc/iptables-firewall/bin/get-hosts.sh && /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh'
+# Automatically resolve hostnames every 20 seconds and refresh iptables only when hostname.ips changes
+* * * * * root flock -n /tmp/iptables-ddns.lock -c 'OLD=$(md5sum /etc/iptables-firewall/config/hostname.ips 2>/dev/null); /bin/bash /etc/iptables-firewall/bin/get-hosts.sh && NEW=$(md5sum /etc/iptables-firewall/config/hostname.ips 2>/dev/null); [ "$OLD" != "$NEW" ] && /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh'
+* * * * * root sleep 20; flock -n /tmp/iptables-ddns.lock -c 'OLD=$(md5sum /etc/iptables-firewall/config/hostname.ips 2>/dev/null); /bin/bash /etc/iptables-firewall/bin/get-hosts.sh && NEW=$(md5sum /etc/iptables-firewall/config/hostname.ips 2>/dev/null); [ "$OLD" != "$NEW" ] && /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh'
+* * * * * root sleep 40; flock -n /tmp/iptables-ddns.lock -c 'OLD=$(md5sum /etc/iptables-firewall/config/hostname.ips 2>/dev/null); /bin/bash /etc/iptables-firewall/bin/get-hosts.sh && NEW=$(md5sum /etc/iptables-firewall/config/hostname.ips 2>/dev/null); [ "$OLD" != "$NEW" ] && /bin/bash /etc/iptables-firewall/bin/iptables-firewall.sh'
   
